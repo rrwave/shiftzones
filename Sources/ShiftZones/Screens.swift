@@ -18,6 +18,11 @@ extension NSScreen {
         return CFUUIDCreateString(nil, uuid) as String
     }
 
+    /// The display's name, or a placeholder for the displays that macOS reports without one.
+    var displayName: String {
+        localizedName.trimmingCharacters(in: .whitespaces).isEmpty ? ZoneFile.unnamedDisplay : localizedName
+    }
+
     var axFrame: CGRect { ScreenGeometry.toAX(frame) }
 
     /// Usable area (without menu bar and Dock) in AX coordinates.
@@ -58,7 +63,7 @@ enum ScreenGeometry {
     static func connectedMonitors() -> [MonitorDescriptor] {
         let primary = NSScreen.screens.first
         return screensLeftToRight.map { screen in
-            MonitorDescriptor(id: screen.stableID, name: screen.localizedName,
+            MonitorDescriptor(id: screen.stableID, name: screen.displayName,
                               resolution: "\(Int(screen.frame.width)) × \(Int(screen.frame.height))",
                               isPrimary: screen == primary, aspectRatio: screen.aspectRatio)
         }

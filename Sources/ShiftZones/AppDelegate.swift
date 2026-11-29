@@ -136,7 +136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(editHeader)
         for screen in ScreenGeometry.screensLeftToRight {
             let isPrimary = screen == NSScreen.screens.first
-            let entry = item(screen.localizedName + (isPrimary ? " (primary)" : ""), #selector(editZonesFromMenu(_:)))
+            let entry = item(screen.displayName + (isPrimary ? " (primary)" : ""), #selector(editZonesFromMenu(_:)))
             entry.representedObject = screen.stableID
             entry.indentationLevel = 1
             menu.addItem(entry)

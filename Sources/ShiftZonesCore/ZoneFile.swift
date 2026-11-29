@@ -92,8 +92,9 @@ public enum ZoneFile {
                 let parts = trimmed.dropFirst().dropLast()
                     .components(separatedBy: "·")
                     .map { $0.trimmingCharacters(in: .whitespaces) }
-                guard let name = parts.first, !name.isEmpty else { return fail(number, "missing the display name between the square brackets") }
-                sections.append(Section(id: nil, name: name, resolution: parts.dropFirst().first { $0.contains("×") },
+                // An empty name is accepted: it is only needed to match a section without an id, and
+                // earlier versions wrote an empty one for displays that macOS reports without a name.
+                sections.append(Section(id: nil, name: parts[0], resolution: parts.dropFirst().first { $0.contains("×") },
                                         line: number, listedAsConnected: !inDisconnectedPart))
                 continue
             }
@@ -134,6 +135,9 @@ public enum ZoneFile {
             if let explicit = section.id {
                 id = explicit
             } else {
+                guard !section.name.isEmpty else {
+                    return fail(section.line, "missing the display name between the square brackets, or the 'id = …' line")
+                }
                 let matches = connected.filter { $0.name == section.name }
                 guard matches.count == 1 else {
                     return fail(section.line, "missing the 'id = …' line for display '\(section.name)'")
@@ -173,6 +177,9 @@ public enum ZoneFile {
 
     static let disconnectedMarker = "Disconnected displays"
 
+    /// Written for a display that macOS reports without a name, so that its header isn't empty.
+    public static let unnamedDisplay = "Unnamed display"
+
     private static let header = [
         "# ShiftZones — display zones",
         "#",
@@ -203,7 +210,8 @@ public enum ZoneFile {
     ]
 
     private static func section(_ monitor: MonitorZones, isPrimary: Bool) -> [String] {
-        let title = ([monitor.name] + [monitor.resolution].compactMap { $0 } + (isPrimary ? ["primary"] : []))
+        let name = monitor.name.trimmingCharacters(in: .whitespaces).isEmpty ? unnamedDisplay : monitor.name
+        let title = ([name] + [monitor.resolution].compactMap { $0 } + (isPrimary ? ["primary"] : []))
             .joined(separator: " · ")
         var lines = ["[\(title)]", "id = \(monitor.id)"]
         guard !monitor.layout.layers.isEmpty else {

@@ -217,6 +217,14 @@ expectError("[A]\nname = x", line: 2, containing: "unknown setting")
 expectError("[Unknown]\n0 0 50 100", line: 1, containing: "id")
 expectError("[A]\nid = WIDE\n\n[B]\nid = WIDE", line: 4, containing: "line 1")
 expectError("[A\nid = WIDE", line: 1, containing: "]")
+expectError("[ · 1920 × 1080]\n0 0 50 100", line: 1, containing: "name")
+
+// Written by earlier versions for a display that macOS reports without a name.
+if case .success(let content) = ZoneFile.parse("[ · 1920 × 1080]\nid = TV\n0 0 50 100\n", connected: []) {
+    check(content.monitors[0].id == "TV" && content.monitors[0].resolution == "1920 × 1080", "empty name with an id")
+} else {
+    check(false, "a section with an id and an empty name is invalid")
+}
 
 let layeredText = """
 [A]
@@ -271,6 +279,16 @@ let renderedLayers = ZoneFile.render(
     connected: [MonitorZones(id: "WIDE", name: "ZQE-CBA", resolution: nil, layout: ZoneLayout(layers: [thirds, halvesLayer]))],
     primaryID: nil, disconnected: [])
 check(renderedLayers.contains("    100\n---  # layer 2\n      0      0     50    100\n"), "layer separator:\n\(renderedLayers)")
+
+let renderedUnnamed = ZoneFile.render(
+    connected: [], primaryID: nil,
+    disconnected: [MonitorZones(id: "TV", name: "", resolution: "1920 × 1080", layout: ZoneLayout(zones: halvesLayer))])
+check(renderedUnnamed.contains("[\(ZoneFile.unnamedDisplay) · 1920 × 1080]\nid = TV"), "display without a name:\n\(renderedUnnamed)")
+if case .success(let content) = ZoneFile.parse(renderedUnnamed, connected: []) {
+    check(content.monitors[0].layout.zoneCount == 2, "round trip of a display without a name")
+} else {
+    check(false, "the generated file with a display without a name can't be read back")
+}
 if case .success(let content) = ZoneFile.parse(renderedLayers, connected: []) {
     check(content.monitors[0].layout.layers.map(\.count) == [3, 2], "round trip with layers")
 } else {

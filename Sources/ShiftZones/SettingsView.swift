@@ -40,7 +40,7 @@ final class SettingsModel: ObservableObject {
                          (count == 1 ? "1 zone" : "\(count) zones")
                             + (layout.layers.count > 1 ? " in \(layout.layers.count) layers" : "")]
             if screen == NSScreen.screens.first { parts.append("primary") }
-            return ScreenInfo(id: screen.stableID, name: screen.localizedName, details: parts.joined(separator: " · "))
+            return ScreenInfo(id: screen.stableID, name: screen.displayName, details: parts.joined(separator: " · "))
         }
     }
 

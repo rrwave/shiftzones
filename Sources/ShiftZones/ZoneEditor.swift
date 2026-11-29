@@ -59,7 +59,7 @@ final class ZoneEditor: NSObject {
     private func finish(saved: Bool) {
         guard window.isVisible else { return }
         if saved {
-            store.setLayout(ZoneLayout(layers: canvas.layers), forDisplay: screenID, name: screen.localizedName)
+            store.setLayout(ZoneLayout(layers: canvas.layers), forDisplay: screenID, name: screen.displayName)
         }
         window.removeChildWindow(toolbar)
         toolbar.orderOut(nil)
@@ -126,7 +126,7 @@ final class ZoneEditor: NSObject {
     @objc private func cancelPressed() { finish(saved: false) }
 
     private func makeToolbar() -> NSPanel {
-        let title = NSTextField(labelWithString: screen.localizedName)
+        let title = NSTextField(labelWithString: screen.displayName)
         title.font = .boldSystemFont(ofSize: 13)
 
         templates.selectedSegment = -1
