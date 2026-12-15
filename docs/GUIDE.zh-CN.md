@@ -1,4 +1,4 @@
-# ShiftZones 设置指南（lcr1017 fork）
+# ShiftZones 设置指南（rrwave fork）
 
 [English](GUIDE.md) · **中文** · [日本語](GUIDE.ja.md)
 
@@ -37,7 +37,7 @@ FancyZones 用一个设置项解决这个问题，这个 fork 照搬了：
 ```
 
 ```bash
-git clone https://github.com/lcr1017/shiftzones.git && cd shiftzones
+git clone https://github.com/rrwave/shiftzones.git && cd shiftzones
 ./scripts/build.sh                                   # 需要 Command Line Tools
 ditto build/ShiftZones.app /Applications/ShiftZones.app
 open -a ShiftZones                                   # 按提示给「辅助功能」权限

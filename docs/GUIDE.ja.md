@@ -1,4 +1,4 @@
-# ShiftZones 設定ガイド（lcr1017 フォーク）
+# ShiftZones 設定ガイド（rrwave フォーク）
 
 [English](GUIDE.md) · [中文](GUIDE.zh-CN.md) · **日本語**
 
@@ -38,7 +38,7 @@ Windows の FancyZones に慣れていると、ウィンドウをドラッグし
 ```
 
 ```bash
-git clone https://github.com/lcr1017/shiftzones.git && cd shiftzones
+git clone https://github.com/rrwave/shiftzones.git && cd shiftzones
 ./scripts/build.sh                                   # Command Line Tools が必要
 ditto build/ShiftZones.app /Applications/ShiftZones.app
 open -a ShiftZones                                   # 求められたら「アクセシビリティ」を許可

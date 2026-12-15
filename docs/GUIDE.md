@@ -1,4 +1,4 @@
-# ShiftZones setup guide (lcr1017 fork)
+# ShiftZones setup guide (rrwave fork)
 
 **English** · [中文](GUIDE.zh-CN.md) · [日本語](GUIDE.ja.md)
 
@@ -42,7 +42,7 @@ The defaults are unchanged from upstream (Shift to use zones, smallest zone wins
 ```
 
 ```bash
-git clone https://github.com/lcr1017/shiftzones.git && cd shiftzones
+git clone https://github.com/rrwave/shiftzones.git && cd shiftzones
 ./scripts/build.sh                                   # needs the Command Line Tools
 ditto build/ShiftZones.app /Applications/ShiftZones.app
 open -a ShiftZones                                   # grant Accessibility when asked

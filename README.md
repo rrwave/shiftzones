@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/AndreaGiulianini/shiftzones/actions/workflows/ci.yml/badge.svg)](https://github.com/AndreaGiulianini/shiftzones/actions/workflows/ci.yml)
 
-> **lcr1017 fork — FancyZones-style drop-anywhere zones.** Adds the FancyZones setting *When multiple
+> **rrwave fork — FancyZones-style drop-anywhere zones.** Adds the FancyZones setting *When multiple
 > zones overlap* (closest center), Shift-to-move-freely when zones are always on, and a nine-grid preset
 > (quarters + halves + full screen). Setup guide, also for handing to an AI assistant:
 > [English](docs/GUIDE.md) · [中文](docs/GUIDE.zh-CN.md) · [日本語](docs/GUIDE.ja.md).
