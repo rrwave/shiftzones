@@ -18,11 +18,20 @@ public enum ZoneGeometry {
         return CGRect(x: minX, y: minY, width: frame.maxX.rounded() - minX, height: frame.maxY.rounded() - minY)
     }
 
-    /// Zone under the point; when zones overlap, the smallest one wins.
+    /// Zone under the point; when zones overlap, the one whose center is nearest the point wins
+    /// (ties go to the smaller zone). With quarters, halves and a full-screen zone in one layer,
+    /// the zone centers form a 3 × 3 grid, so every part of the screen picks a distinct zone.
     public static func zone(at point: CGPoint, in zones: [Zone], area: CGRect) -> Zone? {
-        zones
+        func distance(_ zone: Zone) -> CGFloat {
+            let frame = hitFrame(of: zone.rect, in: area)
+            return hypot(frame.midX - point.x, frame.midY - point.y)
+        }
+        return zones
             .filter { hitFrame(of: $0.rect, in: area).contains(point) }
-            .min { $0.rect.area < $1.rect.area }
+            .min { a, b in
+                let da = distance(a), db = distance(b)
+                return abs(da - db) > 0.5 ? da < db : a.rect.area < b.rect.area
+            }
     }
 
     /// Zones covered by the rectangle from `anchor` to `current`, grown until it fully

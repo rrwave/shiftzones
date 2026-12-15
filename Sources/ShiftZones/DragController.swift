@@ -124,7 +124,9 @@ final class DragController {
 
     private var activationHeld: Bool {
         let activation = Preferences.activationModifier
-        return activation == .off || activation.isHeld(in: NSEvent.modifierFlags)
+        // With zones always active, holding Shift moves the window freely instead.
+        if activation == .off { return !NSEvent.modifierFlags.contains(.shift) }
+        return activation.isHeld(in: NSEvent.modifierFlags)
     }
 
     private var spanHeld: Bool {

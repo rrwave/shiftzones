@@ -54,6 +54,21 @@ check(ZoneGeometry.zone(at: CGPoint(x: 50, y: 50), in: grid4, area: area) == nil
 let big = Zone(rect: .full), small = Zone(rect: ZoneRect(x: 0.4, y: 0.4, width: 0.2, height: 0.2))
 check(ZoneGeometry.zone(at: CGPoint(x: 600, y: 275), in: [big, small], area: area)?.id == small.id, "overlapping: the smallest wins")
 
+// Quarters + halves + full screen in one layer: the zone centers form a 3 × 3 grid,
+// so the cell under the cursor picks the zone (nearest center wins).
+func zr(_ x: Double, _ y: Double, _ w: Double, _ h: Double) -> Zone { Zone(rect: ZoneRect(x: x, y: y, width: w, height: h)) }
+let nine = [zr(0, 0, 0.5, 0.5), zr(0.5, 0, 0.5, 0.5), zr(0, 0.5, 0.5, 0.5), zr(0.5, 0.5, 0.5, 0.5),
+            zr(0, 0, 0.5, 1), zr(0.5, 0, 0.5, 1), zr(0, 0, 1, 0.5), zr(0, 0.5, 1, 0.5), Zone(rect: .full)]
+// area is 1000 × 500 at (100, 25): sample the middle of each 3 × 3 cell
+let expected = [[0, 6, 1], [4, 8, 5], [2, 7, 3]]   // rows top→bottom, columns left→right
+for (row, ids) in expected.enumerated() {
+    for (col, index) in ids.enumerated() {
+        let point = CGPoint(x: 100 + (Double(col) + 0.5) * 1000 / 3, y: 25 + (Double(row) + 0.5) * 500 / 3)
+        check(ZoneGeometry.zone(at: point, in: nine, area: area)?.id == nine[index].id,
+              "nine zones: cell (\(row), \(col)) picks zone \(index)")
+    }
+}
+
 // MARK: Layers
 
 let halvesLayer = LayoutTemplate.columns.zones(count: 2)
