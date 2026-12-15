@@ -55,7 +55,7 @@ let big = Zone(rect: .full), small = Zone(rect: ZoneRect(x: 0.4, y: 0.4, width: 
 check(ZoneGeometry.zone(at: CGPoint(x: 600, y: 275), in: [big, small], area: area)?.id == small.id, "overlapping: the smallest wins")
 
 // Quarters + halves + full screen in one layer: the zone centers form a 3 × 3 grid,
-// so the cell under the cursor picks the zone (nearest center wins).
+// so with the closest-center rule the cell under the cursor picks the zone.
 func zr(_ x: Double, _ y: Double, _ w: Double, _ h: Double) -> Zone { Zone(rect: ZoneRect(x: x, y: y, width: w, height: h)) }
 let nine = [zr(0, 0, 0.5, 0.5), zr(0.5, 0, 0.5, 0.5), zr(0, 0.5, 0.5, 0.5), zr(0.5, 0.5, 0.5, 0.5),
             zr(0, 0, 0.5, 1), zr(0.5, 0, 0.5, 1), zr(0, 0, 1, 0.5), zr(0, 0.5, 1, 0.5), Zone(rect: .full)]
@@ -64,10 +64,16 @@ let expected = [[0, 6, 1], [4, 8, 5], [2, 7, 3]]   // rows top→bottom, columns
 for (row, ids) in expected.enumerated() {
     for (col, index) in ids.enumerated() {
         let point = CGPoint(x: 100 + (Double(col) + 0.5) * 1000 / 3, y: 25 + (Double(row) + 0.5) * 500 / 3)
-        check(ZoneGeometry.zone(at: point, in: nine, area: area)?.id == nine[index].id,
+        check(ZoneGeometry.zone(at: point, in: nine, area: area, rule: .closestCenter)?.id == nine[index].id,
               "nine zones: cell (\(row), \(col)) picks zone \(index)")
     }
 }
+let centerPoint = CGPoint(x: 600, y: 275)
+check(ZoneGeometry.zone(at: centerPoint, in: nine, area: area)?.rect.area == 0.25,
+      "nine zones, default rule: a quarter (the smallest) wins at the center")
+check(ZoneGeometry.zone(at: centerPoint, in: nine, area: area, rule: .largest)?.id == nine[8].id, "largest rule: full screen wins")
+check(ZoneGeometry.zone(at: CGPoint(x: 600, y: 275), in: [big, small], area: area, rule: .closestCenter)?.id == small.id,
+      "closest center: same center, the smaller zone wins")
 
 // MARK: Layers
 
@@ -373,6 +379,20 @@ rereadLayers.update(connected: [laptop, wide, superWide])
 check(rereadLayers.layout(forDisplay: "SUPER", aspectRatio: 1).layers.map(\.count) == [3, 2], "layers saved and read back")
 check(rereadLayers.layout(forDisplay: "WIDE", aspectRatio: 1).layers.count == 1, "other displays keep a single layer")
 try? FileManager.default.removeItem(at: directory)
+
+// MARK: Presets parse and hold the zones they promise
+
+let presetURL = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    .appendingPathComponent("presets/nine-grid.conf")
+if let preset = try? String(contentsOf: presetURL, encoding: .utf8),
+   case .success(let content) = ZoneFile.parse("[TV · 1920 × 1080]\nid = TV\n" + preset, connected: []) {
+    let zones = content.monitors[0].layout.zones(inLayer: 0)
+    check(content.monitors[0].layout.layers.count == 1 && zones.count == 9, "nine-grid preset: 9 zones in one layer")
+    check(zones.map(\.rect) == nine.map(\.rect), "nine-grid preset: same zones as the nine-zone checks")
+} else {
+    check(false, "nine-grid preset missing or invalid at \(presetURL.path)")
+}
 
 print(failures == 0 ? "✓ all checks passed" : "✗ \(failures) checks failed")
 exit(failures == 0 ? 0 : 1)

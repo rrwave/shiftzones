@@ -66,6 +66,7 @@ struct SettingsView: View {
     @AppStorage(PreferencesKey.restoreSizeOnUnsnap) private var restoreSize = Preferences.Default.restoreSizeOnUnsnap
     @AppStorage(PreferencesKey.spacing) private var spacing = Preferences.Default.spacing
     @AppStorage(PreferencesKey.restoreWindowsOnReconnect) private var restoreOnReconnect = Preferences.Default.restoreWindowsOnReconnect
+    @AppStorage(PreferencesKey.overlapRule) private var overlapRule = Preferences.Default.overlapRule
 
     var body: some View {
         Form {
@@ -90,13 +91,25 @@ struct SettingsView: View {
 
             Section("Dragging") {
                 Toggle("Zones enabled", isOn: $enabled)
-                Picker("Hold to use zones", selection: $activation) {
-                    ForEach(ModifierKey.allCases) { key in
-                        Text(key == .off ? "No key (zones always active)" : key.label).tag(key)
+                VStack(alignment: .leading, spacing: 4) {
+                    Picker("Hold to use zones", selection: $activation) {
+                        ForEach(ModifierKey.allCases) { key in
+                            Text(key == .off ? "No key (zones always active)" : key.label).tag(key)
+                        }
+                    }
+                    if activation == .off {
+                        Text("Hold ⇧ Shift while dragging to move the window without snapping.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
+                Picker("When multiple zones overlap", selection: $overlapRule) {
+                    Text("Use the smallest zone").tag(ZoneGeometry.OverlapRule.smallest)
+                    Text("Use the largest zone").tag(ZoneGeometry.OverlapRule.largest)
+                    Text("Use the zone whose center is closest to the cursor").tag(ZoneGeometry.OverlapRule.closestCenter)
+                }
                 Picker("Key to combine zones", selection: $span) {
-                    ForEach(ModifierKey.allCases.filter { $0 != activation }) { key in
+                    ForEach(ModifierKey.allCases.filter { $0 != activation && !(activation == .off && $0 == .shift) }) { key in
                         Text(key.label).tag(key)
                     }
                 }
@@ -191,7 +204,7 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(minWidth: 540, minHeight: 480)
         .onChange(of: activation) { newValue in
-            if span == newValue { span = .off }
+            if span == newValue || (newValue == .off && span == .shift) { span = .off }
             if layer == newValue { layer = .off }
         }
         .onChange(of: span) { newValue in

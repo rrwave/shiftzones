@@ -1,4 +1,5 @@
 import AppKit
+import ShiftZonesCore
 
 enum ModifierKey: String, CaseIterable, Identifiable {
     case off, shift, option, control, command
@@ -39,6 +40,7 @@ enum PreferencesKey {
     static let spacing = "spacing"
     static let restoreSizeOnUnsnap = "restoreSizeOnUnsnap"
     static let restoreWindowsOnReconnect = "restoreWindowsOnReconnect"
+    static let overlapRule = "overlapRule"
 }
 
 /// Preferences in UserDefaults; the Settings window uses the same keys and defaults through @AppStorage.
@@ -53,6 +55,7 @@ enum Preferences {
         static let spacing = 8.0
         static let restoreSizeOnUnsnap = true
         static let restoreWindowsOnReconnect = true
+        static let overlapRule = ZoneGeometry.OverlapRule.smallest
     }
 
     private static var defaults: UserDefaults { .standard }
@@ -67,6 +70,7 @@ enum Preferences {
             PreferencesKey.spacing: Default.spacing,
             PreferencesKey.restoreSizeOnUnsnap: Default.restoreSizeOnUnsnap,
             PreferencesKey.restoreWindowsOnReconnect: Default.restoreWindowsOnReconnect,
+            PreferencesKey.overlapRule: Default.overlapRule.rawValue,
         ])
     }
 
@@ -94,6 +98,11 @@ enum Preferences {
     static var usableLayerModifier: ModifierKey? {
         let key = layerModifier
         return key == .off || key == activationModifier || key == spanModifier ? nil : key
+    }
+
+    /// Which zone wins when the zones under the cursor overlap.
+    static var overlapRule: ZoneGeometry.OverlapRule {
+        ZoneGeometry.OverlapRule(rawValue: defaults.string(forKey: PreferencesKey.overlapRule) ?? "") ?? Default.overlapRule
     }
 
     static var showOnAllScreens: Bool { defaults.bool(forKey: PreferencesKey.showOnAllScreens) }

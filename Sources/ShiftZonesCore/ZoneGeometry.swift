@@ -18,20 +18,48 @@ public enum ZoneGeometry {
         return CGRect(x: minX, y: minY, width: frame.maxX.rounded() - minX, height: frame.maxY.rounded() - minY)
     }
 
-    /// Zone under the point; when zones overlap, the one whose center is nearest the point wins
-    /// (ties go to the smaller zone). With quarters, halves and a full-screen zone in one layer,
-    /// the zone centers form a 3 × 3 grid, so every part of the screen picks a distinct zone.
-    public static func zone(at point: CGPoint, in zones: [Zone], area: CGRect) -> Zone? {
-        func distance(_ zone: Zone) -> CGFloat {
-            let frame = hitFrame(of: zone.rect, in: area)
-            return hypot(frame.midX - point.x, frame.midY - point.y)
-        }
-        return zones
-            .filter { hitFrame(of: $0.rect, in: area).contains(point) }
-            .min { a, b in
-                let da = distance(a), db = distance(b)
-                return abs(da - db) > 0.5 ? da < db : a.rect.area < b.rect.area
+    /// Which zone wins when several zones under the cursor overlap (the FancyZones setting
+    /// "When multiple zones overlap").
+    public enum OverlapRule: String, CaseIterable, Sendable {
+        /// The smallest zone by area.
+        case smallest
+        /// The largest zone by area.
+        case largest
+        /// The zone whose center is closest to the cursor. With quarters, halves and a full-screen
+        /// zone in one layer the zone centers form a 3 × 3 grid, so every part of the screen picks
+        /// a different zone.
+        case closestCenter
+    }
+
+    /// Zone centers closer than this (in points) count as the same center, and the smaller zone
+    /// wins: the same rule and value as FancyZones (OVERLAPPING_CENTERS_SENSITIVITY = 75, squared).
+    static let sameCenterSquaredDistance: CGFloat = 75
+
+    /// Zone under the point, choosing among overlapping zones with `rule`.
+    public static func zone(at point: CGPoint, in zones: [Zone], area: CGRect,
+                            rule: OverlapRule = .smallest) -> Zone? {
+        let hits = zones.filter { hitFrame(of: $0.rect, in: area).contains(point) }
+        switch rule {
+        case .smallest:
+            return hits.min { $0.rect.area < $1.rect.area }
+        case .largest:
+            return hits.max { $0.rect.area < $1.rect.area }
+        case .closestCenter:
+            func center(_ zone: Zone) -> CGPoint {
+                let frame = hitFrame(of: zone.rect, in: area)
+                return CGPoint(x: frame.midX, y: frame.midY)
             }
+            func squaredDistance(_ a: CGPoint, _ b: CGPoint) -> CGFloat {
+                (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)
+            }
+            return hits.min { a, b in
+                let ca = center(a), cb = center(b)
+                if squaredDistance(ca, cb) > sameCenterSquaredDistance {
+                    return squaredDistance(ca, point) < squaredDistance(cb, point)
+                }
+                return a.rect.area < b.rect.area
+            }
+        }
     }
 
     /// Zones covered by the rectangle from `anchor` to `current`, grown until it fully

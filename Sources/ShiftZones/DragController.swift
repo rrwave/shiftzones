@@ -124,7 +124,7 @@ final class DragController {
 
     private var activationHeld: Bool {
         let activation = Preferences.activationModifier
-        // With zones always active, holding Shift moves the window freely instead.
+        // With zones always active, holding Shift moves the window freely instead (as in FancyZones).
         if activation == .off { return !NSEvent.modifierFlags.contains(.shift) }
         return activation.isHeld(in: NSEvent.modifierFlags)
     }
@@ -164,7 +164,7 @@ final class DragController {
         let area = screen.axVisibleFrame
 
         var selection: [Zone] = []
-        if let zone = ZoneGeometry.zone(at: point, in: zones, area: area) {
+        if let zone = ZoneGeometry.zone(at: point, in: zones, area: area, rule: Preferences.overlapRule) {
             if spanHeld {
                 if spanAnchor?.screenID != screenID { spanAnchor = (screenID, zone) }
                 selection = ZoneGeometry.span(from: spanAnchor?.zone ?? zone, to: zone, in: zones)
