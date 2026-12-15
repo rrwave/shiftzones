@@ -2,6 +2,12 @@
 
 [![CI](https://github.com/AndreaGiulianini/shiftzones/actions/workflows/ci.yml/badge.svg)](https://github.com/AndreaGiulianini/shiftzones/actions/workflows/ci.yml)
 
+> **lcr1017 fork — FancyZones-style drop-anywhere zones.** Adds the FancyZones setting *When multiple
+> zones overlap* (closest center), Shift-to-move-freely when zones are always on, and a nine-grid preset
+> (quarters + halves + full screen). Setup guide, also for handing to an AI assistant:
+> [English](docs/GUIDE.md) · [中文](docs/GUIDE.zh-CN.md) · [日本語](docs/GUIDE.ja.md).
+> Based on [AndreaGiulianini/shiftzones](https://github.com/AndreaGiulianini/shiftzones) (MIT).
+
 Window zones for macOS, in the style of PowerToys **FancyZones**: define zones for each display, drag a window
 while holding **⇧ Shift** and drop it on a zone — the window takes the zone's position and size. No keyboard
 shortcuts to learn.
@@ -78,7 +84,8 @@ The menu bar icon lets you turn zones on and off, open the editor for each displ
 
 | Setting | Default |
 | --- | --- |
-| Key to use zones (or "none" to keep them always active) | ⇧ Shift |
+| Key to use zones (or "none" to keep them always active; then ⇧ Shift moves freely) | ⇧ Shift |
+| When multiple zones overlap (smallest / largest / closest center) | smallest |
 | Key to combine zones | ⌃ Control |
 | Key to switch layer | ⌘ Command |
 | Spacing between zones | 8 pt |
