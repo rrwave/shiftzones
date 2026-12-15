@@ -6,6 +6,9 @@ set -euo pipefail
 
 NAME="ShiftZones Local Signing"
 KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
+# macOS' own LibreSSL: Homebrew OpenSSL 3+ writes PKCS#12 files that `security import` rejects
+# ("MAC verification failed during PKCS12 import").
+OPENSSL=/usr/bin/openssl
 
 if security find-identity -v -p codesigning | grep -q "\"$NAME\""; then
   echo "✓ The \"$NAME\" certificate already exists."
@@ -28,9 +31,9 @@ keyUsage = critical,digitalSignature
 extendedKeyUsage = critical,codeSigning
 CNF
 
-openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -config "$TMP/cert.cnf" \
+"$OPENSSL" req -x509 -newkey rsa:2048 -nodes -days 3650 -config "$TMP/cert.cnf" \
   -keyout "$TMP/key.pem" -out "$TMP/cert.pem" 2>/dev/null
-openssl pkcs12 -export -inkey "$TMP/key.pem" -in "$TMP/cert.pem" -name "$NAME" \
+"$OPENSSL" pkcs12 -export -inkey "$TMP/key.pem" -in "$TMP/cert.pem" -name "$NAME" \
   -out "$TMP/cert.p12" -passout pass:shiftzones
 security import "$TMP/cert.p12" -k "$KEYCHAIN" -P shiftzones -T /usr/bin/codesign
 security add-trusted-cert -r trustRoot -p codeSign -k "$KEYCHAIN" "$TMP/cert.pem"
